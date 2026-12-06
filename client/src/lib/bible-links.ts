@@ -28,7 +28,10 @@ function updateStoredLink(href: string, version?: string | null): string {
   try {
     const url = new URL(href);
     if (url.hostname !== "www.bible.com" && url.hostname !== "bible.com") return href;
-    const passage = url.pathname.match(/^\/bible\/\d+\/([A-Z0-9.-]+)\.[A-Z0-9_-]+$/i);
+    // Imported references can contain spaces after a chapter/verse separator.
+    // URL encodes those as %20; normalize only the path, not query parameters.
+    const pathname = url.pathname.replace(/(?:%20|%09|%0a|%0d|\s)+/gi, "");
+    const passage = pathname.match(/^\/bible\/\d+\/([A-Z0-9.-]+)\.[A-Z0-9_-]+$/i);
     if (!passage) return href;
     return `${buildBibleLink(passage[1], version)}${url.search}${url.hash}`;
   } catch {

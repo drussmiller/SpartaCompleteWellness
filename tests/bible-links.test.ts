@@ -45,3 +45,22 @@ test("changing a user's version rewrites the same stored content without nesting
   assert.ok(amp.includes("/1588/JHN.3.16.AMP"));
   assert.equal((amp.match(/<a /g) || []).length, 1);
 });
+
+test("Week 33 Day 1's spaced Luke link uses the reader's Bible version", () => {
+  for (const spacing of [" ", "%20"]) {
+    const stored = `<p><a href="https://www.bible.com/bible/111/LUK.1.${spacing}1-38.NIV" target="_blank">Luke 1: 1-38</a></p>`;
+    for (const version of BIBLE_VERSION_CODES) {
+      const output = linkifyBibleReferences(stored, version);
+      assert.ok(output.includes(`href="${buildBibleLink("LUK.1.1-38", version)}"`));
+      assert.ok(output.includes(">Luke 1: 1-38</a>"));
+      assert.equal(linkifyBibleReferences(output, version), output);
+    }
+  }
+});
+
+test("normalizing Bible reference spacing preserves query strings and fragments", () => {
+  const stored = '<a href="https://www.bible.com/bible/111/LUK.1.%201-38.NIV?note=keep%20spaces#verse">Luke 1:1-38</a>';
+  assert.ok(linkifyBibleReferences(stored, "NKJV").includes(
+    'href="https://www.bible.com/bible/114/LUK.1.1-38.NKJV?note=keep%20spaces#verse"',
+  ));
+});
