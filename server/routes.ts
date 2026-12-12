@@ -8868,7 +8868,6 @@ export const registerRoutes = async (
                       WHERE sw2.user_id = users.id
                         AND p.created_at >= (sw2.week_start_date - (${tzOffset} * interval '1 minute'))
                         AND p.created_at < (sw2.week_start_date - (${tzOffset} * interval '1 minute') + interval '7 days')
-                        AND (sw2.source IS DISTINCT FROM 'reengage' OR p.created_at < sw2.created_at)
                     )
                 )::numeric
                 / (
@@ -8941,7 +8940,6 @@ export const registerRoutes = async (
                           WHERE sw2.user_id = u.id
                             AND p.created_at >= (sw2.week_start_date - (${tzOffset} * interval '1 minute'))
                             AND p.created_at < (sw2.week_start_date - (${tzOffset} * interval '1 minute') + interval '7 days')
-                            AND (sw2.source IS DISTINCT FROM 'reengage' OR p.created_at < sw2.created_at)
                         )
                     )::numeric
                     / (
